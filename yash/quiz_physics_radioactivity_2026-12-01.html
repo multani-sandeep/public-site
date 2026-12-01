@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics — Radioactivity Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .flip-card { perspective: 1000px; }
+    .flip-inner { transition: transform 0.5s; transform-style: preserve-3d; display: grid; }
+    .flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; grid-area: 1 / 1; }
+    .flip-back { transform: rotateY(180deg); }
+    pre.diagram { background: #0f172a; border: 1px solid #475569; border-radius: 0.5rem; padding: 0.75rem; font-size: 0.8rem; line-height: 1.25; overflow-x: auto; color: #cbd5e1; margin-top: 0.75rem; }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen text-white" x-data="quiz()" x-cloak>
+
+  <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-white">Physics Flashcards</h1>
+      <p class="text-sm text-slate-400">Radioactivity · Hard · <span x-text="cards.length"></span> cards</p>
+    </div>
+    <div class="flex items-center gap-4 text-sm text-slate-400">
+      <span>Card <span x-text="current + 1"></span> of <span x-text="cards.length"></span></span>
+      <span class="text-green-400">✓ <span x-text="correct"></span></span>
+      <span class="text-red-400">✗ <span x-text="incorrect"></span></span>
+      <span class="text-amber-400" title="Not covered in school">⊘ <span x-text="notCovered"></span></span>
+      <button @click="resetProgress()" class="text-xs px-2 py-1 rounded border border-slate-600 hover:bg-slate-700">Reset progress</button>
+    </div>
+  </header>
+
+  <div class="h-1 bg-slate-700">
+    <div class="h-1 bg-indigo-500 transition-all duration-300"
+         :style="`width: ${((current + 1) / cards.length) * 100}%`"></div>
+  </div>
+
+  <main class="flex flex-col items-center justify-center px-4 py-12 gap-8">
+
+    <div class="flip-card w-full max-w-2xl cursor-pointer" :class="{ flipped: revealed }" @click="reveal()">
+      <div class="flip-inner">
+
+        <div class="flip-front bg-slate-800 rounded-2xl border border-slate-700 p-8 flex flex-col justify-between shadow-xl">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-sm font-bold"
+                  x-text="deck[current] + 1"></span>
+            <div class="text-lg leading-relaxed text-white min-w-0" x-html="cards[current].q"></div>
+          </div>
+          <div x-show="cards[current].img" class="mt-4">
+            <img :src="cards[current].img" :alt="cards[current].imgAlt || 'Diagram'"
+                 class="rounded-lg max-h-40 mx-auto object-contain border border-slate-600">
+          </div>
+          <p class="text-slate-500 text-sm text-center mt-4">Click to reveal answer</p>
+        </div>
+
+        <div class="flip-back bg-indigo-900 rounded-2xl border border-indigo-700 p-8 flex flex-col justify-between shadow-xl">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-indigo-400 mb-3 font-semibold">Answer</p>
+            <div class="text-lg leading-relaxed text-white" x-html="cards[current].a"></div>
+          </div>
+          <p class="text-slate-400 text-sm text-center mt-4">Mark yourself below</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div x-show="revealed" x-transition class="flex flex-wrap justify-center gap-4">
+      <button @click="mark('wrong')"
+              class="flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 transition font-semibold">
+        ✗ Got it wrong
+      </button>
+      <button @click="mark('skip')"
+              class="flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 transition font-semibold">
+        ⊘ Not covered in school
+      </button>
+      <button @click="mark('correct')"
+              class="flex items-center gap-2 px-6 py-3 rounded-xl bg-green-600 hover:bg-green-500 transition font-semibold">
+        ✓ Got it right
+      </button>
+    </div>
+
+    <div x-show="!revealed" x-transition>
+      <button @click="reveal()"
+              class="px-8 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition font-semibold">
+        Show Answer
+      </button>
+    </div>
+
+  </main>
+
+  <div x-show="done" x-transition
+       class="fixed inset-0 z-50 bg-slate-900/95 flex flex-col items-center justify-center gap-6 p-8">
+    <h2 class="text-3xl font-bold">Quiz Complete!</h2>
+    <div class="flex gap-8 text-2xl">
+      <div class="text-center"><p class="text-green-400 font-bold" x-text="correct"></p><p class="text-slate-400 text-sm">Correct</p></div>
+      <div class="text-center"><p class="text-red-400 font-bold" x-text="incorrect"></p><p class="text-slate-400 text-sm">Incorrect</p></div>
+      <div class="text-center"><p class="text-amber-400 font-bold" x-text="notCovered"></p><p class="text-slate-400 text-sm">Not covered</p></div>
+      <div class="text-center"><p class="text-yellow-400 font-bold" x-text="scorePct() + '%'"></p><p class="text-slate-400 text-sm">Score (excl. not covered)</p></div>
+    </div>
+    <div class="flex gap-4">
+      <button @click="restart(false)"
+              class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 transition font-semibold">
+        Restart All
+      </button>
+      <button @click="restart(true)" x-show="incorrect > 0"
+              class="px-6 py-3 rounded-xl bg-red-700 hover:bg-red-600 transition font-semibold">
+        Retry Wrong Cards
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const CARDS = [
+      { q: "Carbon-14 is written $^{14}_{6}\\mathrm{C}$. State the number of protons, neutrons and electrons in a <strong>neutral</strong> atom, and explain how it differs from carbon-12.",
+        a: "• Protons = <strong>6</strong>, neutrons = 14 &minus; 6 = <strong>8</strong>, electrons = <strong>6</strong> (neutral, so electrons = protons).<br>• Carbon-12 has 6 protons and 6 neutrons: the two are <strong>isotopes</strong> (same proton number, different nucleon number).<br>• Same chemical properties (same electron arrangement) but different mass; C-14 is <strong>unstable</strong>." },
+      { q: "A student measures 85 counts per minute with a source and 13 counts per minute with the source removed.<br>(a) What is the 13 counts per minute due to?<br>(b) Give <strong>three</strong> natural sources of it.<br>(c) What is the corrected count rate?",
+        a: "(a) <strong>Background radiation</strong>, always present.<br>(b) Any three: <strong>radon gas</strong> from rocks, cosmic rays, gamma from the ground and buildings, food and drink, our own bodies.<br>(c) 85 &minus; 13 = <strong>72 counts per minute</strong> (subtract background)." },
+      { q: "Distinguish between <strong>activity</strong>, <strong>absorbed dose</strong> and <strong>dose equivalent</strong>, giving the unit of each.",
+        a: "• <strong>Activity</strong>: number of decays per second of a source, unit <strong>becquerel (Bq)</strong> (1 Bq = 1 decay per second).<br>• <strong>Absorbed dose</strong>: energy absorbed per kg of tissue, unit <strong>gray (Gy)</strong>.<br>• <strong>Dose equivalent</strong>: dose weighted by how damaging the radiation type is (alpha counts about 20 times more than beta/gamma), unit <strong>sievert (Sv)</strong>." },
+      { q: "Explain how a <strong>Geiger-Muller tube</strong> detects radiation, and why a thin window is needed to detect alpha particles.",
+        a: "• Radiation entering the tube <strong>ionises the gas</strong> inside, producing a pulse of current, which the counter or ratemeter registers as a count (or click).<br>• Alpha particles are stopped by paper and a few cm of air, so they cannot pass through a thick window; a <strong>thin window</strong> (e.g. mica) lets them reach the gas." },
+      { q: "Describe how a <strong>cloud chamber</strong> and a <strong>film badge</strong> each show the presence of radiation, and what the track appearance in a cloud chamber tells you.",
+        a: "• <strong>Cloud chamber</strong>: radiation ionises the supersaturated vapour, which condenses on the ions to leave visible tracks. <strong>Alpha</strong> gives thick, straight, short tracks (strongly ionising); <strong>beta</strong> gives thin, wispy, longer tracks.<br>• <strong>Film badge</strong>: photographic film is <strong>blackened</strong> by radiation; windows of different materials (e.g. aluminium, lead) show which types reached the film and how much exposure the wearer received." },
+      { q: "Complete the table of properties for alpha, beta and gamma: nature, relative charge, relative mass, ionising power, what stops each.",
+        a: "• <strong>Alpha</strong>: helium nucleus (2p + 2n), charge +2, mass 4, <strong>strongly</strong> ionising, stopped by paper, skin or a few cm of air.<br>• <strong>Beta (&beta;&minus;)</strong>: fast electron from the nucleus, charge &minus;1, mass about 1/1840, <strong>weakly</strong> ionising, stopped by about 3 mm of aluminium.<br>• <strong>Gamma</strong>: short-wavelength electromagnetic wave, charge 0, mass 0, <strong>very weakly</strong> ionising, reduced (never completely stopped) by thick lead or concrete." },
+      { q: "Explain why the more strongly ionising a radiation is, the less penetrating it is.",
+        a: "Each ionisation <strong>transfers energy</strong> from the radiation to the material. A strongly ionising radiation (alpha) makes many ionisations over a short distance, so it <strong>loses its energy quickly</strong> and is stopped within a short range. Gamma ionises rarely, so it keeps its energy and travels far." },
+      { q: "Alpha, beta and gamma radiation pass through an electric field between a positive and a negative plate. Describe what happens to each and explain the differences.",
+        a: "• <strong>Alpha</strong> (positive) is deflected towards the <strong>negative</strong> plate, by a small amount (large mass).<br>• <strong>Beta</strong> (negative) is deflected towards the <strong>positive</strong> plate, by a larger amount (tiny mass), i.e. the opposite direction to alpha.<br>• <strong>Gamma</strong> is <strong>not deflected</strong>: it is uncharged." },
+      { q: "An unknown source is placed in front of a GM tube. The corrected count rate is unchanged by a sheet of paper, falls to nearly zero with 3 mm of aluminium, and a 5 cm block of lead gives no further drop. Identify the radiation and justify your answer.",
+        a: "<strong>Beta</strong> emitter.<br>• Paper has no effect, so <strong>not alpha</strong> (alpha would be stopped by paper).<br>• 3 mm aluminium reduces the count to about zero, so <strong>not gamma</strong> (gamma would only be reduced slightly by aluminium).<br>• Only beta is stopped by aluminium but passes through paper." },
+      { q: "Americium-241 (proton number 95) decays by alpha emission to neptunium (Np). Write the decay equation.",
+        a: "$$^{241}_{95}\\mathrm{Am} \\rightarrow\\ ^{237}_{93}\\mathrm{Np} + ^{4}_{2}\\alpha$$<br>Nucleon number falls by 4 (241 &rarr; 237), proton number falls by 2 (95 &rarr; 93). Both sides balance: 241 = 237 + 4 and 95 = 93 + 2." },
+      { q: "Carbon-14 decays by beta-minus emission to nitrogen (proton number 7). Write the equation and explain what happens inside the nucleus to produce the beta particle.",
+        a: "$$^{14}_{6}\\mathrm{C} \\rightarrow\\ ^{14}_{7}\\mathrm{N} + ^{0}_{-1}\\beta$$<br>A <strong>neutron changes into a proton</strong> and an electron; the electron is emitted at high speed as the beta particle. Nucleon number is <strong>unchanged</strong>, proton number <strong>rises by 1</strong>." },
+      { q: "Uranium-238 (proton number 92) emits an alpha particle, then the product emits a beta-minus particle. Give the symbol (nucleon and proton number) of the nucleus after both decays, and explain what emission of gamma radiation changes.",
+        a: "• After alpha: $^{234}_{90}\\mathrm{Th}$.<br>• After beta-minus: $^{234}_{91}\\mathrm{Pa}$ (protactinium-234).<br>• <strong>Gamma</strong> emission releases surplus energy from an excited nucleus after alpha or beta decay; it changes <strong>neither</strong> the nucleon number nor the proton number." },
+      { q: "Rutherford fired alpha particles at nitrogen-14 and produced oxygen-17 and a proton. Write the equation and state the name of this type of change.",
+        a: "$$^{14}_{7}\\mathrm{N} + ^{4}_{2}\\alpha \\rightarrow\\ ^{17}_{8}\\mathrm{O} + ^{1}_{1}\\mathrm{p}$$<br>Top: 14 + 4 = 17 + 1. Bottom: 7 + 2 = 8 + 1.<br>This is <strong>transmutation</strong>: one element changed into another (the first artificial transmutation)." },
+      { q: "A sample has an activity of 640 Bq and a half-life of 8 days.<br>(a) What is its activity after 24 days?<br>(b) How long until it falls to 10 Bq?",
+        a: "(a) 24 days = 3 half-lives: 640 &rarr; 320 &rarr; 160 &rarr; <strong>80 Bq</strong>.<br>(b) 640 &rarr; 320 &rarr; 160 &rarr; 80 &rarr; 40 &rarr; 20 &rarr; 10 is <strong>6 half-lives</strong> (fraction (&frac12;)<sup>6</sup> = 1/64), so 6 &times; 8 = <strong>48 days</strong>." },
+      { q: "A source has a half-life of 5 minutes. Its measured count rate is 130 counts per minute at the start, with background radiation of 10 counts per minute. What count rate would be <strong>measured</strong> after 15 minutes?",
+        a: "• Corrected initial rate = 130 &minus; 10 = 120 counts per minute.<br>• 15 min = 3 half-lives: 120 &rarr; 60 &rarr; 30 &rarr; 15.<br>• Add background back: 15 + 10 = <strong>25 counts per minute</strong>.<br>(Halving applies to the source only, not the background.)" },
+      { q: "Explain why radioactive decay is described as <strong>random</strong>, and how the definition of half-life copes with this.",
+        a: "• It is random because it is impossible to predict <strong>when</strong> a particular nucleus will decay, and it is not affected by temperature or chemical state (spontaneous).<br>• For a <strong>large number</strong> of nuclei, a smooth exponential pattern emerges: half-life is the <strong>average time for half the unstable nuclei to decay</strong> (equivalently, for the activity or count rate to halve)." },
+      { q: "A wooden artefact has a carbon-14 activity that is one eighth of that in living wood. Carbon-14 has a half-life of 5700 years. Estimate its age and explain the principle.",
+        a: "• 1/8 = (&frac12;)<sup>3</sup>, so <strong>3 half-lives</strong> have passed: 3 &times; 5700 = <strong>17 100 years</strong>.<br>• Living things take in C-14 so the ratio of C-14 stays constant; after death no more is absorbed, and the C-14 decays, so its proportion falls with time." },
+      { q: "A factory monitors the thickness of paper using a radioactive source and a detector. Choose the radiation type and half-life, and explain how the system works. Why would alpha and gamma be unsuitable?",
+        a: "• Use a <strong>beta</strong> source with a <strong>long half-life</strong> (so the source output stays steady for years).<br>• Beta passes through paper but is partly absorbed; if the paper is too thick the detector count falls, and the counter feeds back to <strong>adjust the rollers</strong>.<br>• <strong>Alpha</strong> is completely stopped by paper (no signal); <strong>gamma</strong> passes straight through almost unaffected so thickness changes cannot be detected (gamma is used for sheet steel)." },
+      { q: "Technetium-99m is used as a medical tracer. It is a gamma emitter with a half-life of 6 hours. Explain why each of these two properties makes it suitable.",
+        a: "• <strong>Gamma emitter</strong>: gamma passes out of the body and is detected by a gamma camera; it is weakly ionising so causes little damage to tissue. Alpha would be absorbed inside the body (and cause damage), beta mostly absorbed.<br>• <strong>Short half-life (6 h)</strong>: it is active long enough to take the scan but decays quickly, so the patient&apos;s exposure is limited and little radioactivity remains afterwards." },
+      { q: "Explain how an <strong>ionisation smoke alarm</strong> works and why the source is an alpha emitter such as americium-241.",
+        a: "• Alpha particles <strong>ionise the air</strong> in a small chamber, so a small current flows between electrodes.<br>• Smoke particles <strong>absorb the alpha particles</strong>, the current drops and the alarm sounds.<br>• Alpha is used because it is strongly ionising (good current) and is stopped by air or the casing, so it is safe to the user. Am-241 has a long half-life, so the alarm lasts years." },
+      { q: "Compare the hazards of alpha and gamma sources: which is more dangerous <strong>inside</strong> the body and which <strong>outside</strong>, and why? Give three safety precautions for handling a source in school or industry.",
+        a: "• <strong>Alpha, inside</strong> (e.g. radon gas inhaled): strongly ionising, all its energy absorbed in a small volume of tissue, damaging cells and DNA (cancer).<br>• <strong>Gamma, outside</strong>: very penetrating so it reaches internal organs, whereas alpha is stopped by skin.<br>• Precautions: handle with <strong>tongs</strong>, store in <strong>lead-lined boxes</strong>, <strong>minimise exposure time</strong>, keep distance (gamma follows an inverse square law), shielding, film badges." },
+      { q: "The count rate from a gamma source is 200 counts per minute (corrected) at 1 m from the source. Predict the count rate at 4 m, stating the law used.",
+        a: "Inverse square law: intensity is proportional to 1/distance&sup2;. Distance &times;4 so intensity &divide; 16: 200 &divide; 16 = <strong>12.5 counts per minute</strong>.<br>(Doubling the distance would give a quarter.)" },
+      { q: "Describe nuclear <strong>fission</strong> and a <strong>chain reaction</strong>, and complete the equation: $^{235}_{92}\\mathrm{U} + ^{1}_{0}\\mathrm{n} \\rightarrow\\ ^{141}_{56}\\mathrm{Ba} + ^{A}_{36}\\mathrm{Kr} + 3\\,^{1}_{0}\\mathrm{n}$. Find A.",
+        a: "• A <strong>slow neutron</strong> is absorbed by a large nucleus (U-235) which splits into two smaller nuclei, releasing 2 or 3 neutrons and energy. Each released neutron can split another nucleus: a <strong>chain reaction</strong>.<br>• Nucleon balance: 235 + 1 = 236 = 141 + A + 3, so <strong>A = 92</strong> (check: 92 = 56 + 36 protons).<br>• The fission products are radioactive." },
+      { q: "In a nuclear power station, state the job of the <strong>moderator</strong>, the <strong>control rods</strong> and the <strong>coolant</strong>, and the energy conversion chain.",
+        a: "• <strong>Moderator</strong> (graphite or water): <strong>slows neutrons</strong> so they are more likely to cause fission.<br>• <strong>Control rods</strong> (boron or cadmium): <strong>absorb neutrons</strong> to keep the chain reaction steady; lowered in to slow or stop it.<br>• <strong>Coolant</strong>: carries the heat to a heat exchanger to boil water.<br>• Chain: nuclear energy &rarr; thermal energy &rarr; steam &rarr; kinetic energy of turbine &rarr; generator &rarr; electrical energy." },
+      { q: "Compare <strong>fission</strong> and <strong>fusion</strong>, and explain why fusion is hard to achieve on Earth. Complete: $^{2}_{1}\\mathrm{H} + ^{3}_{1}\\mathrm{H} \\rightarrow\\ ^{4}_{2}\\mathrm{He} + ?$",
+        a: "• <strong>Fission</strong>: a large nucleus splits into smaller ones. <strong>Fusion</strong>: small nuclei join to form a larger one (as in the Sun).<br>• Missing particle: <strong>$^{1}_{0}\\mathrm{n}$</strong> (a neutron): 2 + 3 = 4 + 1 and 1 + 1 = 2 + 0.<br>• Fusion needs <strong>extremely high temperature and pressure</strong> to bring positive nuclei close enough to overcome electrostatic repulsion, so it is not yet a working power source.<br>• Both release energy because the products have <strong>slightly less mass</strong>: $E = mc^2$." }
+    ];
+
+    function quiz() {
+      // Progress is saved in localStorage, keyed per quiz page. SIG changes if the cards change,
+      // so a regenerated quiz never loads stale progress. Every access is wrapped in try/catch
+      // because storage can be blocked (private window, file://, cleared site data).
+      const KEY = 'quiz-progress:' + location.pathname;
+      const SIG = CARDS.length + ':' + (CARDS[0] ? CARDS[0].q.slice(0, 40) : '');
+      const all = CARDS.map((_, i) => i);
+      return {
+        deck: all,            // indices into CARDS for the active run (all, or wrong-only retry)
+        cards: CARDS,
+        current: 0,
+        revealed: false,
+        correct: 0,
+        incorrect: 0,
+        notCovered: 0,        // cards marked "not covered in school" — excluded from score and retry
+        done: false,
+        wrongIdx: [],         // indices into CARDS answered wrong this run
+        skipIdx: [],          // indices into CARDS marked not covered this run
+
+        init() {
+          this.load();
+          this.$watch('current', () => this.$nextTick(() => this.renderMath()));
+          this.$nextTick(() => this.renderMath());
+          window.addEventListener('load', () => this.renderMath());
+        },
+        save() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify({
+              sig: SIG, deck: this.deck, current: this.current, revealed: this.revealed,
+              correct: this.correct, incorrect: this.incorrect, notCovered: this.notCovered, done: this.done,
+              wrongIdx: this.wrongIdx, skipIdx: this.skipIdx
+            }));
+          } catch (e) { /* storage unavailable — quiz still works, just not remembered */ }
+        },
+        load() {
+          try {
+            const s = JSON.parse(localStorage.getItem(KEY));
+            const valid = s && s.sig === SIG && Array.isArray(s.deck) && s.deck.length
+              && s.deck.every(i => CARDS[i]) && Array.isArray(s.wrongIdx);
+            if (!valid) return;
+            this.deck = s.deck;
+            this.cards = s.deck.map(i => CARDS[i]);
+            this.current = Math.min(Math.max(s.current | 0, 0), this.cards.length - 1);
+            this.revealed = !!s.revealed;
+            this.correct = s.correct | 0;
+            this.incorrect = s.incorrect | 0;
+            this.notCovered = s.notCovered | 0;
+            this.skipIdx = Array.isArray(s.skipIdx) ? s.skipIdx : [];
+            this.done = !!s.done;
+            this.wrongIdx = s.wrongIdx;
+          } catch (e) { /* ignore corrupt or unavailable storage */ }
+        },
+        resetProgress() {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          this.restart(false);
+        },
+        renderMath() {
+          if (window.renderMathInElement) {
+            renderMathInElement(this.$el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+          }
+        },
+        reveal() {
+          this.revealed = true;
+          this.save();
+          this.$nextTick(() => this.renderMath());
+        },
+        mark(result) {   // 'correct' | 'wrong' | 'skip' (not covered in school)
+          const idx = this.deck[this.current];
+          if (result === 'correct') this.correct++;
+          else if (result === 'skip') { this.notCovered++; this.skipIdx.push(idx); }
+          else { this.incorrect++; this.wrongIdx.push(idx); }
+          this.next();
+        },
+        scorePct() {
+          const attempted = this.cards.length - this.notCovered;
+          return attempted > 0 ? Math.round((this.correct / attempted) * 100) : 0;
+        },
+        next() {
+          if (this.current < this.cards.length - 1) {
+            this.current++;
+            this.revealed = false;
+          } else {
+            this.done = true;
+          }
+          this.save();
+        },
+        restart(wrongOnly) {
+          this.deck = wrongOnly ? [...this.wrongIdx] : all;
+          this.cards = this.deck.map(i => CARDS[i]);
+          this.current = 0;
+          this.revealed = false;
+          this.correct = 0;
+          this.incorrect = 0;
+          this.notCovered = 0;
+          this.done = false;
+          this.wrongIdx = [];
+          this.skipIdx = [];
+          this.save();
+          this.$nextTick(() => this.renderMath());
+        }
+      }
+    }
+  </script>
+</body>
+</html>
