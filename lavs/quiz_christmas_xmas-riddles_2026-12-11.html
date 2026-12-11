@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lavanya's Christmas riddles</title>
+<meta name="claude:search" content="A Christmas advent calendar of 25 riddles for a Year 4 pupil, one behind each door from 1 to 25 December. Open a door to read a riddle mixing maths, science, spelling, history and geography, ask for a hint, reveal the answer and collect a gold star. Red and pine-green calendar with gold numbers and falling snow, like a printed advent calendar or a festive quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#9e1028,#3a0610);--ink:light-dark(#fff8ee,#fbeede);
+--pine:light-dark(#0f4d3a,#0a3327);--gold:#f2c14e;--card:light-dark(#fff8ee,#1d2a24);--cink:light-dark(#2a1a14,#f4ece0);--muted:light-dark(#6b5a50,#b9ad9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(36px,6vw,56px)/1.05 "Mountains of Christmas",Georgia,serif;margin:0;color:var(--ink)}
+header p{margin:6px 0 0;max-width:56ch;opacity:.92}
+.stars{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+.stars svg{width:34px;height:34px}
+.track{height:10px;width:180px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}
+.track i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+main{max-width:1240px;margin:0 auto}
+.cal{background:var(--pine);border-radius:18px;padding:clamp(12px,2.4vw,26px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);box-shadow:0 14px 0 rgba(0,0,0,.22);position:relative;z-index:1}
+@media(max-width:520px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:1/1.08;border:0;padding:0;border-radius:12px;cursor:pointer;background:#08261c;font:inherit;color:inherit}
+.door .lid{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;transform-origin:left center;transition:transform .45s ease;
+ background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.18)}
+.door .lid b{font:700 clamp(30px,5vw,50px)/1 "Mountains of Christmas",Georgia,serif;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.door .lid svg{position:absolute;top:8%;right:9%;width:22%;opacity:.85}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;font-size:13px;color:#e9f3ee;padding:6px}
+.door .in svg{width:42%}
+.door.open .lid{transform:perspective(500px) rotateY(-78deg)}
+.door.today .lid{outline:3px solid var(--gold);outline-offset:3px}
+.door:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.door.r .lid{--c1:#c8203b;--c2:#8d0d22}.door.g .lid{--c1:#1f7a5a;--c2:#0d4a36}.door.w .lid{--c1:#f6efe2;--c2:#d9cdb8}.door.w .lid b{color:#a3132d;text-shadow:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:15px;opacity:.95}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--cink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(20,4,8,.6)}
+.top{background:var(--pine);color:#fff8ee;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h2{margin:0;font:700 34px/1.05 "Mountains of Christmas",Georgia,serif}
+.tag{font-size:14px;background:var(--gold);color:#3a2300;border-radius:20px;padding:4px 12px;font-weight:600;white-space:nowrap}
+.body{padding:20px 22px 22px}
+.q{font-size:clamp(18px,2.6vw,21px);line-height:1.45;margin:0 0 16px;white-space:pre-line}
+.box{border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.hint{background:light-dark(#fff1c9,#3b3420)}
+.ans{background:light-dark(#e3f2ea,#183a2d)}
+.ans strong{display:block;font-size:22px;color:light-dark(#0f4d3a,#9fe0c2)}
+.ans small{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+button.b{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--pine);background:transparent;color:inherit;font:600 16px Fredoka,system-ui,sans-serif;cursor:pointer}
+:root:not([data-theme=light]) button.b{border-color:light-dark(#0f4d3a,#5fae8c)}
+button.b.main{background:#a3132d;border-color:#a3132d;color:#fff}
+button.b.star{background:var(--gold);border-color:var(--gold);color:#3a2300}
+button.b:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.x{background:none;border:0;color:#fff8ee;font-size:28px;width:44px;height:44px;cursor:pointer;border-radius:22px}
+.foot{max-width:1240px;margin:0 auto;font-size:14px;opacity:.85}
+.foot button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0;min-height:44px}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.75;animation:fall var(--d) linear infinite;animation-delay:var(--l)}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.door .lid,.track i{transition:none}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="band">
+ <header>
+  <div>
+   <h1>Lavanya's Christmas riddles</h1>
+   <p>One door for every day until Christmas. Open a door, read the riddle and have a think. Use a hint if you're stuck, then reveal the answer. Get it right and you win a gold star.</p>
+  </div>
+  <div class="stars" aria-live="polite">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>
+   <span id="score">0 of 25 stars</span>
+   <div class="track"><i id="bar"></i></div>
+  </div>
+ </header>
+</div>
+<main class="band" style="padding-top:0">
+ <div class="cal" id="cal"></div>
+ <div class="legend">
+  <span><i style="background:#c8203b"></i>Maths</span>
+  <span><i style="background:#1f7a5a"></i>Science</span>
+  <span><i style="background:#f6efe2"></i>English, history, geography and French</span>
+ </div>
+</main>
+<div class="band foot" style="padding-top:0">
+ Riddles use topics from Year 3 and Year 4: spellings, properties of materials, the Tudors, The Explorer and more.
+ <button type="button" id="reset">Close all the doors and start again</button>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <div class="top"><h2 id="dt">Day 1</h2><span class="tag" id="dtag">Maths</span><button class="x" id="close" aria-label="Close">×</button></div>
+ <div class="body">
+  <p class="q" id="dq"></p>
+  <div class="box hint" id="dh" hidden></div>
+  <div class="box ans" id="da" hidden><strong id="das"></strong><small id="dex"></small></div>
+  <div class="row">
+   <button class="b" id="bh" type="button">Show a hint</button>
+   <button class="b main" id="ba" type="button">Reveal the answer</button>
+   <button class="b star" id="bs" type="button" hidden>I got it right!</button>
+  </div>
+ </div>
+</dialog>
+
+<script>
+{
+const R=[
+{s:"English",y:"Y4",q:"I rhyme with 'stuff' and 'rough',\nbut I'm spelt with o-u-g-h.\nYou say me after your third mince pie:\n\"No more, thank you. I've had ______!\"",h:"It's on one of your spelling lists, with cough, tough and thorough.",a:"Enough",e:"The 'ough' in enough sounds like 'uff', the same as in rough and tough."},
+{s:"Maths",y:"Y4",q:"Santa has 8 reindeer in a line.\nEach one eats 7 carrots before take-off.\nHow many carrots does Santa need to pack?",h:"It's 8 × 7. Try 8 × 5 plus 8 × 2.",a:"56 carrots",e:"8 × 7 = 56. A handy way to remember it: 5, 6, 7, 8, so 56 = 7 × 8."},
+{s:"English",y:"Y4",q:"I'm above your head in every room,\nand the fairy lights hang from me.\nAfter a 'c' I swap my 'i' and 'e'.\nHow do you spell me?",h:"The rule goes: 'i before e, except after c'.",a:"Ceiling",e:"C-E-I-L-I-N-G. After the c comes 'ei', just like in receive."},
+{s:"Science",y:"Y3",q:"I'm a solid on the lawn with a carrot nose.\nCarry me into the warm kitchen\nand I slowly become a puddle.\nWhat is this change called?",h:"Ice turning into water is changing state from solid to liquid.",a:"Melting",e:"Heat turns a solid into a liquid. Put the puddle in the freezer and it changes back: that's called freezing."},
+{s:"Science",y:"Y4",q:"Steam floats up from the Christmas pudding pan.\nWhen it touches the cold window\nit turns into tiny drops that fog the glass.\nWhat is the window showing?",h:"A gas is turning back into a liquid. It's part of the water cycle.",a:"Condensation",e:"Water vapour (a gas) cools on the cold glass and turns into liquid water droplets."},
+{s:"Science",y:"Y4",q:"Jingle bells jingle and drums go boom,\nbut nothing makes a sound unless\nsomething shakes very fast.\nWhat is that fast shaking called?",h:"Touch your throat while you sing a carol. What can you feel?",a:"Vibrations",e:"All sounds are made by vibrations. They travel through the air to your ears."},
+{s:"Science",y:"Y4",q:"Santa needs a sleigh window he can see through,\nso he doesn't fly into a chimney.\nWhat's the science word for a material\nthat lets light pass right through?",h:"You learnt about it in Properties of Materials. The opposite is 'opaque'.",a:"Transparent",e:"Glass and clear plastic are transparent. Frosted glass is translucent, and wood is opaque."},
+{s:"Science",y:"Y4",q:"The tree lights are on a wire loop\nwith a battery and a switch.\nIf there's a gap anywhere in the loop, they all go dark.\nWhat does the loop need to be for the lights to shine?",h:"Electricity has to be able to travel all the way round.",a:"A complete circuit",e:"Electricity only flows around a complete (closed) circuit. An open switch makes a gap, so the bulbs go out."},
+{s:"History",y:"Y4",q:"I was a Tudor king who loved a Christmas feast,\nwith roast swan, peacock and a boar's head.\nI married six times,\nand my daughter became Queen Elizabeth I.\nWho am I?",h:"Remember the rhyme: 'Divorced, beheaded, died…'",a:"King Henry VIII",e:"Henry VIII ruled from 1509 to 1547. Tudor Christmas lasted twelve days of feasting and games."},
+{s:"History",y:"Y3",q:"Long before Christmas, the Romans had a festival in December.\nThey swapped presents, feasted,\nand masters even served their slaves!\nIt was named after the god Saturn. What was it called?",h:"Take the god's name and add '-alia' to the end.",a:"Saturnalia",e:"Saturnalia was a Roman winter festival. Some of its traditions, like giving gifts, later became part of Christmas."},
+{s:"History",y:"Y3",q:"The Vikings held a midwinter feast\nwith a huge log burning in the fire.\nWe still use the festival's short name today,\nas in 'a ____ log' made of chocolate.",h:"It has three letters and starts with Y.",a:"Yule",e:"The Vikings called their midwinter festival Jól, which became 'Yule' in English."},
+{s:"Maths",y:"Y4",q:"The Christmas pudding is cut into 8 equal slices.\nYou eat 2 and Dad eats 2.\nWhat fraction of the pudding is left?\nCan you write it in two ways?",h:"8 − 4 = 4 slices left out of 8.",a:"4/8, which is the same as 1/2",e:"4/8 and 1/2 are equivalent fractions: half the pudding is left."},
+{s:"Maths",y:"Y4",q:"The elves have made 1,248 candy canes.\nThe head elf only cares about the nearest hundred.\nHow many does she write down?",h:"Look at the tens digit. Is it 5 or more?",a:"1,200",e:"The tens digit is 4, so we round down. 1,248 is nearer to 1,200 than to 1,300."},
+{s:"Maths",y:"Y4",q:"Look closely at a snowflake: it has six arms, all the same.\nHow many lines of symmetry does a perfect snowflake have?",h:"Each line can go through an arm, or between two arms.",a:"6",e:"Three lines go through opposite arms and three go between them. That makes 6."},
+{s:"English",y:"Y4",q:"Your holiday reading has four children\nwhose small plane crashes in the jungle.\nThey have to survive on their own\nin the biggest rainforest on Earth.\nWhich rainforest is it?",h:"The book is The Explorer by Katherine Rundell. The rainforest is in South America.",a:"The Amazon rainforest",e:"The Amazon covers parts of Brazil, Peru and other countries. The river that runs through it has the same name."},
+{s:"Maths",y:"Y4",q:"Santa's timetable says he leaves the North Pole at 23:30.\nWhat time is that on a 12-hour clock?",h:"Take 12 away from the hours.",a:"11:30 pm",e:"23 − 12 = 11, and it's after midday, so it's 11:30 pm. That's half past eleven at night."},
+{s:"Geography",y:"Y3",q:"Santa's workshop is at the North Pole.\nThere's no land under it,\njust thick ice floating on top of me.\nWhich ocean am I?",h:"It's the smallest and coldest of the five oceans.",a:"The Arctic Ocean",e:"The North Pole is in the middle of the frozen Arctic Ocean. The South Pole is on land, on Antarctica."},
+{s:"Geography",y:"Y3",q:"There are seven of us continents.\nOne of us is covered in ice, full of penguins,\nand has no children living there at all.\nWhich continent can Santa skip?",h:"It's at the very bottom of the globe.",a:"Antarctica",e:"Only scientists stay in Antarctica, and they don't live there permanently. Santa can skip it (but maybe the penguins still want presents)."},
+{s:"Science",y:"Y3",q:"I'm black and sooty,\nand legend says I go in naughty children's stockings.\nI was made from ancient plants\nsquashed underground for millions of years.\nWhat am I?",h:"People used to burn it in fireplaces. It's a type of rock.",a:"Coal",e:"Coal is a sedimentary rock made from plants pressed down in layers over millions of years."},
+{s:"Science",y:"Y4",q:"I pull Santa's sleigh,\nand in the wild I munch lichen and moss.\nI never eat meat.\nAm I a herbivore, a carnivore or an omnivore?",h:"'Herb' is a clue: plants.",a:"A herbivore",e:"Reindeer only eat plants (lichen, grass and leaves), so they're herbivores."},
+{s:"Science",y:"Y4",q:"I'm a pointed tooth near the front of your mouth.\nI'm great for tearing into Christmas turkey.\nDogs have big ones of me.\nWhat type of tooth am I?",h:"My name is like the Latin word for 'dog'.",a:"A canine",e:"Canines tear food, incisors cut it, and molars grind it."},
+{s:"Science",y:"Y3",q:"When the sun is low on a snowy afternoon,\nI stretch out long beside you.\nI'm there wherever your body blocks the light.\nWhat am I?",h:"Light travels in straight lines and can't go through you.",a:"Your shadow",e:"You're opaque, so you block the light, and a shadow forms behind you. A low sun makes long shadows."},
+{s:"French",y:"Y4",q:"In France, Father Christmas is called Père Noël.\nPère means 'father'.\nSo what does Noël mean?\nBonus: how do you say 'Merry Christmas' in French?",h:"Put the two words back together in English.",a:"Christmas: Joyeux Noël!",e:"Père Noël means 'Father Christmas', and 'Joyeux Noël' means 'Merry Christmas'."},
+{s:"English",y:"Y4",q:"\"Silently, Santa slid down the chimney.\"\nI come at the very front of the sentence,\nI tell you how, when or where,\nand I always wear a comma after me.\nWhat am I called, and which word am I here?",h:"It's a grammar word with 'fronted' in it.",a:"A fronted adverbial: 'Silently,'",e:"Fronted adverbials start a sentence and are followed by a comma, like 'On Christmas Eve,' or 'Without a sound,'."},
+{s:"Maths",y:"Y4",q:"A Roman wrote the date of a special day like this:\nX X V December\nTwo tens and a five. Which day is it?",h:"X = 10 and V = 5. Add them up.",a:"The 25th: Christmas Day!",e:"XXV = 10 + 10 + 5 = 25. Merry Christmas, Lavanya!"}];
+const col=s=>s=="Maths"?"r":s=="Science"?"g":"w";
+const order=[7,18,3,23,12,1,15,9,21,5,25,11,17,2,14,20,8,24,4,13,10,22,6,19,16];
+const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
+const holly='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="3" fill="#e23"/><circle cx="14" cy="15" r="3" fill="#c12"/><circle cx="12" cy="10" r="3" fill="#f34"/></svg>';
+const K="lavanya-xmas-riddles";
+let st={open:[],stars:[]};
+try{const v=JSON.parse(localStorage.getItem(K)||"null");if(v&&Array.isArray(v.open))st=v}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&Array.isArray(hd.open))st=hd;
+window.claude?.hot?.snapshot?.(()=>st);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const now=new Date(),today=now.getMonth()==11&&now.getDate()<=25?now.getDate():0;
+const cal=document.getElementById("cal"),dlg=document.getElementById("dlg");
+const $=id=>document.getElementById(id);
+function draw(){
+ cal.innerHTML=order.map(n=>{const r=R[n-1],o=st.open.includes(n),s=st.stars.includes(n);
+  return `<button type="button" class="door ${col(r.s)}${o?" open":""}${n==today?" today":""}" data-n="${n}" aria-label="Day ${n}, ${r.s}${s?", star won":o?", opened":""}">
+  <span class="in">${s?icon:holly}<span>${r.s}</span></span>
+  <span class="lid"><b>${n}</b></span></button>`}).join("");
+ $("score").textContent=`${st.stars.length} of 25 stars`;
+ $("bar").style.width=st.stars.length/25*100+"%";
+}
+let cur=0;
+function show(n){
+ cur=n;const r=R[n-1];
+ $("dt").textContent="Day "+n;$("dtag").textContent=`${r.s} · ${r.y}`;
+ $("dq").textContent=r.q;$("dh").textContent="Hint: "+r.h;$("das").textContent=r.a;$("dex").textContent=r.e;
+ $("dh").hidden=true;$("da").hidden=true;$("bh").hidden=false;$("ba").hidden=false;
+ $("bs").hidden=true;$("bs").textContent=st.stars.includes(n)?"Star won ✓":"I got it right!";
+ if(!st.open.includes(n)){st.open.push(n);save()}
+ draw();
+ setTimeout(()=>dlg.showModal(),window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:380);
+}
+cal.addEventListener("click",e=>{const d=e.target.closest(".door");if(d)show(+d.dataset.n)});
+$("bh").onclick=()=>{$("dh").hidden=false;$("bh").hidden=true};
+$("ba").onclick=()=>{$("da").hidden=false;$("ba").hidden=true;$("bh").hidden=true;$("bs").hidden=false};
+$("bs").onclick=()=>{if(!st.stars.includes(cur)){st.stars.push(cur);save();draw()}$("bs").textContent="Star won ✓"};
+$("close").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target==dlg)dlg.close()});
+dlg.addEventListener("close",()=>cal.querySelector(`[data-n="${cur}"]`)?.focus());
+$("reset").onclick=()=>{st={open:[],stars:[]};save();draw()};
+draw();
+$("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;--s:${3+Math.random()*5}px;--d:${8+Math.random()*10}s;--l:-${Math.random()*18}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`).join("");
+}
+</script>
+</body>
+</html>
