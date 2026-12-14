@@ -100,6 +100,23 @@
       </button>
     </div>
 
+    <!-- Previous / Next: Next only for cards already marked -->
+    <div class="flex flex-col items-center gap-2">
+      <div class="flex gap-4">
+        <button @click="goTo(current - 1)" :disabled="current === 0"
+                class="px-6 py-2 rounded-2xl border-2 border-purple-300 bg-white font-bold text-purple-600 hover:bg-purple-50 transition disabled:opacity-40">
+          ← Previous
+        </button>
+        <button @click="goTo(current + 1)" :disabled="!marks[current] || current === cards.length - 1"
+                class="px-6 py-2 rounded-2xl border-2 border-purple-300 bg-white font-bold text-purple-600 hover:bg-purple-50 transition disabled:opacity-40">
+          Next →
+        </button>
+      </div>
+      <p x-show="marks[current]" class="text-sm text-slate-500">
+        You marked this card: <strong x-text="{ correct: '✓ Got it right', wrong: '✗ Not yet', skip: '⊘ Not covered in school' }[marks[current]]"></strong>
+      </p>
+    </div>
+
   </main>
 
   <!-- Completion screen -->
@@ -112,7 +129,7 @@
       <div class="text-center"><p class="text-amber-600 font-bold" x-text="notCovered"></p><p class="text-slate-500 text-sm">Not covered</p></div>
       <div class="text-center"><p class="text-purple-600 font-bold" x-text="scorePct() + '%'"></p><p class="text-slate-500 text-sm">Score (excl. not covered)</p></div>
     </div>
-    <div class="flex gap-4">
+    <div class="flex flex-wrap justify-center gap-4">
       <button @click="restart(false)"
               class="px-6 py-3 text-lg text-white rounded-2xl bg-purple-500 hover:bg-purple-400 transition font-bold">
         Restart All
@@ -122,6 +139,7 @@
         Retry Wrong Cards
       </button>
     </div>
+    <a href="index.html" class="text-lg font-bold text-purple-600 underline">← Back to quizzes</a>
   </div>
 
   <script>
@@ -142,7 +160,7 @@
         notCovered: 0,        // cards marked "not covered in school" — excluded from score and retry
         done: false,
         wrongIdx: [],         // indices into CARDS answered wrong this run
-        skipIdx: [],          // indices into CARDS marked not covered this run
+        marks: [],            // result per position in deck, so a revisited card can be re-marked
 
         init() {
           this.load();
@@ -154,7 +172,7 @@
             localStorage.setItem(KEY, JSON.stringify({
               sig: SIG, deck: this.deck, current: this.current, revealed: this.revealed,
               correct: this.correct, incorrect: this.incorrect, notCovered: this.notCovered, done: this.done,
-              wrongIdx: this.wrongIdx, skipIdx: this.skipIdx
+              wrongIdx: this.wrongIdx, marks: this.marks
             }));
           } catch (e) { /* storage unavailable — quiz still works, just not remembered */ }
         },
@@ -162,7 +180,7 @@
           try {
             const s = JSON.parse(localStorage.getItem(KEY));
             const valid = s && s.sig === SIG && Array.isArray(s.deck) && s.deck.length
-              && s.deck.every(i => CARDS[i]) && Array.isArray(s.wrongIdx);
+              && s.deck.every(i => CARDS[i]) && Array.isArray(s.wrongIdx) && Array.isArray(s.marks);
             if (!valid) return;
             this.deck = s.deck;
             this.cards = s.deck.map(i => CARDS[i]);
@@ -171,7 +189,7 @@
             this.correct = s.correct | 0;
             this.incorrect = s.incorrect | 0;
             this.notCovered = s.notCovered | 0;
-            this.skipIdx = Array.isArray(s.skipIdx) ? s.skipIdx : [];
+            this.marks = s.marks;
             this.done = !!s.done;
             this.wrongIdx = s.wrongIdx;
           } catch (e) { /* ignore corrupt or unavailable storage */ }
@@ -197,11 +215,22 @@
           this.$nextTick(() => this.renderMath());
         },
         mark(result) {   // 'correct' | 'wrong' | 'skip' (not covered in school)
-          const idx = this.deck[this.current];
-          if (result === 'correct') this.correct++;
-          else if (result === 'skip') { this.notCovered++; this.skipIdx.push(idx); }
-          else { this.incorrect++; this.wrongIdx.push(idx); }
+          this.marks[this.current] = result;   // replaces any earlier mark for this card
+          this.tally();
           this.next();
+        },
+        tally() {
+          const count = r => this.marks.filter(m => m === r).length;
+          this.correct = count('correct');
+          this.incorrect = count('wrong');
+          this.notCovered = count('skip');
+          this.wrongIdx = this.deck.filter((_, i) => this.marks[i] === 'wrong');
+        },
+        goTo(position) {
+          if (position < 0 || position > this.cards.length - 1) return;
+          this.current = position;
+          this.revealed = false;
+          this.save();
         },
         scorePct() {
           const attempted = this.cards.length - this.notCovered;
@@ -209,12 +238,11 @@
         },
         next() {
           if (this.current < this.cards.length - 1) {
-            this.current++;
-            this.revealed = false;
+            this.goTo(this.current + 1);
           } else {
             this.done = true;
+            this.save();
           }
-          this.save();
         },
         restart(wrongOnly) {
           this.deck = wrongOnly ? [...this.wrongIdx] : all;
@@ -226,7 +254,7 @@
           this.notCovered = 0;
           this.done = false;
           this.wrongIdx = [];
-          this.skipIdx = [];
+          this.marks = [];
           this.save();
           this.$nextTick(() => this.renderMath());
         }
