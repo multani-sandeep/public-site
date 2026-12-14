@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English — Shiver Point: Beneath the Ghostly Graves (Chapters 1–2) Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- KaTeX for TeX/math and chemical formula rendering (bullet 6) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .flip-card { perspective: 1000px; }
+    /* Grid layout allows card height to flex with content (bullet 7) */
+    .flip-inner { transition: transform 0.5s; transform-style: preserve-3d; display: grid; }
+    .flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; grid-area: 1 / 1; }
+    .flip-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 to-pink-100 min-h-screen text-slate-800" x-data="quiz()" x-cloak>
+
+  <!-- Header -->
+  <header class="bg-white border-b-4 border-sky-300 px-6 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-extrabold text-purple-600">🌟 Reading Comprehension</h1>
+      <p class="text-sm text-slate-500">Shiver Point: Beneath the Ghostly Graves (Chapters 1–2) · Hard · <span x-text="cards.length"></span> cards</p>
+    </div>
+    <div class="flex items-center gap-4 text-base font-semibold text-slate-500">
+      <span>Card <span x-text="current + 1"></span> of <span x-text="cards.length"></span></span>
+      <span class="text-green-600">✓ <span x-text="correct"></span></span>
+      <span class="text-red-500">✗ <span x-text="incorrect"></span></span>
+      <span class="text-amber-600" title="Not covered in school">⊘ <span x-text="notCovered"></span></span>
+      <button @click="resetProgress()" class="text-xs px-2 py-1 rounded border border-slate-300 hover:bg-slate-100">Reset progress</button>
+    </div>
+  </header>
+
+  <!-- Progress bar -->
+  <div class="h-3 bg-white">
+    <div class="h-3 bg-purple-400 transition-all duration-300"
+         :style="`width: ${((current + 1) / cards.length) * 100}%`"></div>
+  </div>
+
+  <!-- Card area -->
+  <main class="flex flex-col items-center justify-center px-4 py-12 gap-8">
+
+    <!-- Flashcard -->
+    <div class="flip-card w-full max-w-2xl cursor-pointer" :class="{ flipped: revealed }" @click="reveal()">
+      <div class="flip-inner">
+
+        <!-- Front (Question) -->
+        <div class="flip-front bg-white rounded-3xl border-4 border-sky-300 p-8 flex flex-col justify-between shadow-xl">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-base font-bold"
+                  x-text="deck[current] + 1"></span>
+            <p class="text-xl leading-relaxed text-slate-800" x-html="cards[current].q"></p>
+          </div>
+          <div x-show="cards[current].img" class="mt-4">
+            <img :src="cards[current].img" :alt="cards[current].imgAlt || 'Diagram'"
+                 class="rounded-lg max-h-40 mx-auto object-contain border-2 border-sky-200">
+          </div>
+          <p class="text-slate-400 text-sm text-center mt-4">Tap the card to see the answer 👆</p>
+        </div>
+
+        <!-- Back (Answer) -->
+        <div class="flip-back bg-amber-100 rounded-3xl border-4 border-amber-300 p-8 flex flex-col justify-between shadow-xl">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-amber-700 mb-3 font-bold">Answer ✨</p>
+            <p class="text-xl leading-relaxed text-slate-800" x-html="cards[current].a"></p>
+          </div>
+          <p class="text-slate-500 text-sm text-center mt-4">How did you do? Choose below</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Controls — hidden until revealed -->
+    <div x-show="revealed" x-transition class="flex flex-wrap justify-center gap-4">
+      <button @click="mark('wrong')"
+              class="flex items-center gap-2 px-6 py-3 text-lg text-white rounded-2xl bg-red-500 hover:bg-red-400 transition font-bold">
+        ✗ Not yet
+      </button>
+      <button @click="mark('skip')"
+              class="flex items-center gap-2 px-6 py-3 text-lg text-white rounded-2xl bg-amber-500 hover:bg-amber-400 transition font-bold">
+        ⊘ Not covered in school
+      </button>
+      <button @click="mark('correct')"
+              class="flex items-center gap-2 px-6 py-3 text-lg text-white rounded-2xl bg-green-500 hover:bg-green-400 transition font-bold">
+        ✓ Got it right!
+      </button>
+    </div>
+
+    <!-- Reveal button when not yet flipped -->
+    <div x-show="!revealed" x-transition>
+      <button @click="reveal()"
+              class="px-8 py-3 text-lg text-white rounded-2xl bg-purple-500 hover:bg-purple-400 transition font-bold">
+        Show Answer
+      </button>
+    </div>
+
+    <!-- Previous / Next: Next only for cards already marked -->
+    <div class="flex flex-col items-center gap-2">
+      <div class="flex gap-4">
+        <button @click="goTo(current - 1)" :disabled="current === 0"
+                class="px-6 py-2 rounded-2xl border-2 border-purple-300 bg-white font-bold text-purple-600 hover:bg-purple-50 transition disabled:opacity-40">
+          ← Previous
+        </button>
+        <button @click="goTo(current + 1)" :disabled="!marks[current] || current === cards.length - 1"
+                class="px-6 py-2 rounded-2xl border-2 border-purple-300 bg-white font-bold text-purple-600 hover:bg-purple-50 transition disabled:opacity-40">
+          Next →
+        </button>
+      </div>
+      <p x-show="marks[current]" class="text-sm text-slate-500">
+        You marked this card: <strong x-text="{ correct: '✓ Got it right', wrong: '✗ Not yet', skip: '⊘ Not covered in school' }[marks[current]]"></strong>
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Completion screen -->
+  <div x-show="done" x-transition
+       class="fixed inset-0 bg-sky-100/95 flex flex-col items-center justify-center gap-6 p-8">
+    <h2 class="text-4xl font-extrabold text-purple-600">🎉 Quiz Complete! Well done, Lavanya!</h2>
+    <div class="flex gap-8 text-2xl">
+      <div class="text-center"><p class="text-green-600 font-bold" x-text="correct"></p><p class="text-slate-500 text-sm">Correct</p></div>
+      <div class="text-center"><p class="text-red-500 font-bold" x-text="incorrect"></p><p class="text-slate-500 text-sm">Incorrect</p></div>
+      <div class="text-center"><p class="text-amber-600 font-bold" x-text="notCovered"></p><p class="text-slate-500 text-sm">Not covered</p></div>
+      <div class="text-center"><p class="text-purple-600 font-bold" x-text="scorePct() + '%'"></p><p class="text-slate-500 text-sm">Score (excl. not covered)</p></div>
+    </div>
+    <div class="flex flex-wrap justify-center gap-4">
+      <button @click="restart(false)"
+              class="px-6 py-3 text-lg text-white rounded-2xl bg-purple-500 hover:bg-purple-400 transition font-bold">
+        Restart All
+      </button>
+      <button @click="restart(true)" x-show="incorrect > 0"
+              class="px-6 py-3 text-lg text-white rounded-2xl bg-red-500 hover:bg-red-400 transition font-bold">
+        Retry Wrong Cards
+      </button>
+    </div>
+    <a href="index.html" class="text-lg font-bold text-purple-600 underline">← Back to quizzes</a>
+  </div>
+
+  <script>
+    function quiz() {
+      // Progress is saved in localStorage, keyed per quiz page. SIG changes if the cards change,
+      // so a regenerated quiz never loads stale progress. Every access is wrapped in try/catch
+      // because storage can be blocked (private window, file://, cleared site data).
+      const KEY = 'quiz-progress:' + location.pathname;
+      const SIG = CARDS.length + ':' + (CARDS[0] ? CARDS[0].q.slice(0, 40) : '');
+      const all = CARDS.map((_, i) => i);
+      return {
+        deck: all,            // indices into CARDS for the active run (all, or wrong-only retry)
+        cards: CARDS,
+        current: 0,
+        revealed: false,
+        correct: 0,
+        incorrect: 0,
+        notCovered: 0,        // cards marked "not covered in school" — excluded from score and retry
+        done: false,
+        wrongIdx: [],         // indices into CARDS answered wrong this run
+        marks: [],            // result per position in deck, so a revisited card can be re-marked
+
+        init() {
+          this.load();
+          this.$watch('current', () => this.$nextTick(() => this.renderMath()));
+          this.$nextTick(() => this.renderMath());
+        },
+        save() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify({
+              sig: SIG, deck: this.deck, current: this.current, revealed: this.revealed,
+              correct: this.correct, incorrect: this.incorrect, notCovered: this.notCovered, done: this.done,
+              wrongIdx: this.wrongIdx, marks: this.marks
+            }));
+          } catch (e) { /* storage unavailable — quiz still works, just not remembered */ }
+        },
+        load() {
+          try {
+            const s = JSON.parse(localStorage.getItem(KEY));
+            const valid = s && s.sig === SIG && Array.isArray(s.deck) && s.deck.length
+              && s.deck.every(i => CARDS[i]) && Array.isArray(s.wrongIdx) && Array.isArray(s.marks);
+            if (!valid) return;
+            this.deck = s.deck;
+            this.cards = s.deck.map(i => CARDS[i]);
+            this.current = Math.min(Math.max(s.current | 0, 0), this.cards.length - 1);
+            this.revealed = !!s.revealed;
+            this.correct = s.correct | 0;
+            this.incorrect = s.incorrect | 0;
+            this.notCovered = s.notCovered | 0;
+            this.marks = s.marks;
+            this.done = !!s.done;
+            this.wrongIdx = s.wrongIdx;
+          } catch (e) { /* ignore corrupt or unavailable storage */ }
+        },
+        resetProgress() {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          this.restart(false);
+        },
+        renderMath() {
+          if (window.renderMathInElement) {
+            renderMathInElement(this.$el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+          }
+        },
+        reveal() {
+          this.revealed = true;
+          this.save();
+          this.$nextTick(() => this.renderMath());
+        },
+        mark(result) {   // 'correct' | 'wrong' | 'skip' (not covered in school)
+          this.marks[this.current] = result;   // replaces any earlier mark for this card
+          this.tally();
+          this.next();
+        },
+        tally() {
+          const count = r => this.marks.filter(m => m === r).length;
+          this.correct = count('correct');
+          this.incorrect = count('wrong');
+          this.notCovered = count('skip');
+          this.wrongIdx = this.deck.filter((_, i) => this.marks[i] === 'wrong');
+        },
+        goTo(position) {
+          if (position < 0 || position > this.cards.length - 1) return;
+          this.current = position;
+          this.revealed = false;
+          this.save();
+        },
+        scorePct() {
+          const attempted = this.cards.length - this.notCovered;
+          return attempted > 0 ? Math.round((this.correct / attempted) * 100) : 0;
+        },
+        next() {
+          if (this.current < this.cards.length - 1) {
+            this.goTo(this.current + 1);
+          } else {
+            this.done = true;
+            this.save();
+          }
+        },
+        restart(wrongOnly) {
+          this.deck = wrongOnly ? [...this.wrongIdx] : all;
+          this.cards = this.deck.map(i => CARDS[i]);
+          this.current = 0;
+          this.revealed = false;
+          this.correct = 0;
+          this.incorrect = 0;
+          this.notCovered = 0;
+          this.done = false;
+          this.wrongIdx = [];
+          this.marks = [];
+          this.save();
+          this.$nextTick(() => this.renderMath());
+        }
+      }
+    }
+
+    const CARDS = [
+      {"q": "📖 <em>“Was there anything worse than being in a graveyard after dark? … The answer washed over him in a slow, cold wave. Being there alone.”</em><br><br>How is Mo feeling, and what makes things even worse for him?", "a": "Mo is <strong>frightened</strong>. It is worse because he is <strong>alone</strong>: nobody is there to help or comfort him."},
+      {"q": "📖 <em>“sinister silhouettes loomed out of the darkness”</em><br><br>What do the words <strong>sinister</strong> and <strong>loomed</strong> tell us about the shapes?", "a": "<strong>Sinister</strong> means they seem evil or threatening. <strong>Loomed</strong> means they appeared large and frightening, as if towering over him."},
+      {"q": "📖 <em>“the horde of silent sentinels watched him”</em><br><br>What are the “silent sentinels”, and which writing technique is this?", "a": "They are the <strong>statues, headstones and crosses</strong>. It is <strong>personification</strong>: they are described as guards who can watch."},
+      {"q": "🕯️ Mo is scared, so why does he still go into the graveyard? Give evidence from the story.", "a": "His little brother <strong>Zunaid</strong> phoned to say he was <strong>in trouble and needed help</strong>, and then the line went dead."},
+      {"q": "📖 <em>“the dark shadow of the chapel slowly crept forward to engulf him, like a huge oily monster”</em><br><br>Name the technique and explain its effect.", "a": "It is a <strong>simile</strong> (using “like”). It makes the shadow seem <strong>alive and dangerous</strong>, as if it is about to swallow Mo."},
+      {"q": "🐾 A “jagged shape” comes out from behind a gravestone. What is it really, and why do you think the writer does this?", "a": "It is only a <strong>scrawny fox</strong>. The writer <strong>builds suspense</strong> (makes us nervous) and then surprises us."},
+      {"q": "👻 Zunaid thinks he saw the ghost Blue Bessie. What does Mo find that shows it was a trick?", "a": "A <strong>wig</strong> and an old, tattered <strong>cloak</strong>. Someone had dressed up to scare him."},
+      {"q": "📖 <em>“There’s no such thing as spirits or ghosts,” … forcing himself to speak words he didn’t really believe.”</em><br><br>Why does Mo say something he does not really believe?", "a": "He wants to <strong>protect his little brother</strong> and stop him being scared."},
+      {"q": "🧸 At the end of chapter 1, what does Zunaid secretly have in his pocket? What might happen because of it? (Predict!)", "a": "A small, scruffy <strong>teddy bear</strong> from the storeroom.<br>A good prediction: it may belong to a <strong>ghost</strong>, who wants it back. The angry pale figure at the chapel door is a clue."},
+      {"q": "🛏️ In chapter 2, Zunaid has a nightmare. How does Mo show he is a caring big brother, even though he is scared too?", "a": "He gets out of bed to check on Zunaid, <strong>wakes him up</strong>, stays with him and <strong>reassures</strong> him that there is no such thing as monsters."}
+    ];
+  </script>
+</body>
+</html>
